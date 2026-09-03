@@ -336,7 +336,7 @@ document.getElementById("ep-del").onclick=()=>{
 };
 document.getElementById("ep-copy").onclick=async()=>{
   try{await navigator.clipboard.writeText(fullMd());}catch{ $eptext.select(); document.execCommand&&document.execCommand("copy"); }
-  toast("전체 slides.md 복사됨 — slides.md에 붙여넣거나 Claude에게 전달");
+  toast("전체 slides.md 복사됨 — slides.md에 붙여넣거나 AI 에이전트에게 전달");
 };
 document.getElementById("ep-save").onclick=saveDeck;
 async function saveDeck(){

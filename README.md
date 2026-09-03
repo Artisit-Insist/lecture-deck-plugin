@@ -1,9 +1,9 @@
-# lecture-deck — HTML 강의안 제작 Claude Code 스킬
+# lecture-deck — HTML 강의안 제작 스킬
 
-마크다운 한 파일로 **다크 'Obsidian' 스타일 HTML 강의안(슬라이드 데크)** 을 만드는 Claude Code 플러그인입니다.
-PPTX 대신 텍스트로 작성하고, Claude에게 말로 시켜 발표용 `deck.html`·PDF·강사 노트까지 한 세트로 뽑습니다.
+마크다운 한 파일로 **다크 'Obsidian' 스타일 HTML 강의안(슬라이드 데크)** 을 만드는 Claude Code·Codex 스킬입니다.
+PPTX 대신 텍스트로 작성하고, AI 에이전트에게 말로 시켜 발표용 `deck.html`·PDF·강사 노트까지 한 세트로 뽑습니다.
 
-> "이 개요로 강의안 만들어줘" 한마디면, Claude가 슬라이드를 작성하고 더블클릭으로 열리는 발표 파일까지 빌드합니다.
+> "이 개요로 강의안 만들어줘" 한마디면, 슬라이드를 작성하고 더블클릭으로 열리는 발표 파일까지 빌드합니다.
 
 ---
 
@@ -38,13 +38,13 @@ PPTX 대신 텍스트로 작성하고, Claude에게 말로 시켜 발표용 `dec
 
 | 구성 | 설명 |
 |---|---|
-| `skills/lecture-deck/SKILL.md` | Claude가 따르는 제작 프로세스·스타일 규칙 |
+| `skills/lecture-deck/SKILL.md` | Claude Code와 Codex가 따르는 제작 프로세스·스타일 규칙 |
 | `skills/lecture-deck/MANUAL.md` | 사용자용 매뉴얼 |
 | `skills/lecture-deck/template/` | 깨끗한 툴킷(엔진·빌드 스크립트·샘플) |
 
-## 📦 설치
+## 📦 설치 — 사용하는 도구를 골라 주세요
 
-### A. 플러그인 마켓플레이스로 설치 (권장)
+### A. Claude Code
 
 Claude Code에서:
 
@@ -53,16 +53,30 @@ Claude Code에서:
 /plugin install lecture-deck@lecture-deck-marketplace
 ```
 
-### B. 스킬만 직접 복사
+### B. Codex
+
+Codex 대화에서 아래처럼 입력하세요. Codex의 기본 `skill-installer`가 이 저장소의 스킬만 내려받아 설치합니다.
+
+```
+$skill-installer https://github.com/Artisit-Insist/lecture-deck-plugin/tree/main/skills/lecture-deck 를 설치해줘
+```
+
+설치 뒤에는 새 Codex 대화에서 `$lecture-deck`을 입력하거나, 아래 예시처럼 자연어로 요청하면 됩니다.
+
+> `skill-installer`가 보이지 않으면 Codex를 최신 버전으로 업데이트한 뒤 다시 시도하세요.
+
+### C. 수동 설치 (두 도구 공통)
+
+자동 설치를 쓰지 않는 경우에는 아래처럼 스킬 폴더 하나만 복사합니다. Claude Code 사용자는 `~/.claude/skills/`, Codex 사용자는 `~/.codex/skills/`를 목적지로 사용하세요.
 
 ```bash
 git clone https://github.com/Artisit-Insist/lecture-deck-plugin.git
-cp -R lecture-deck-plugin/skills/lecture-deck ~/.claude/skills/lecture-deck
+cp -R lecture-deck-plugin/skills/lecture-deck ~/.codex/skills/lecture-deck
 ```
 
 ## 🚀 사용
 
-설치 후 Claude Code에서 자연어로:
+설치 후 Claude Code 또는 Codex에서 자연어로:
 
 - "이 개요로 강의안 만들어줘" (+ 주제·목차·시간·대상)
 - "강사 노트도 만들어서 발표자 노트로 넣어줘"

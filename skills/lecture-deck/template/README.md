@@ -11,9 +11,9 @@ PPTX 대신 **마크다운 한 파일**로 강의안을 만들고, 화면 발표
 - **넘기기**: 마우스 클릭=다음 · 우클릭=이전 · 프레젠터 리모컨(PageUp/Down) · 키보드 `←` `→`
 - 기타: **`E` 즉석 편집**(현재 슬라이드 수정·삭제) · `F` 전체화면 · `S` 발표자 노트 · `O` 한눈에 보기 · `P` 인쇄(PDF)
 
-## 내용 고치기 (Claude Code로)
+## 내용 고치기 (Claude Code 또는 Codex로)
 
-내용은 **`slides.md`** 한 파일에 있습니다. Claude에게 "○○ 고쳐줘"라고 하면 `slides.md`를 수정하고 **`python3 build.py`로 `deck.html`을 자동 갱신**합니다. 그다음 `deck.html`을 다시 열면 반영돼 있습니다.
+내용은 **`slides.md`** 한 파일에 있습니다. AI 에이전트에게 "○○ 고쳐줘"라고 하면 `slides.md`를 수정하고 **`python3 build.py`로 `deck.html`을 자동 갱신**합니다. 그다음 `deck.html`을 다시 열면 반영돼 있습니다.
 
 > 직접 손볼 일이 있으면 `editor.html`(에디터)도 있지만 필수는 아닙니다. (에디터는 미리보기 서버 필요: `python3 -m http.server 8000` → `localhost:8000/editor.html`)
 

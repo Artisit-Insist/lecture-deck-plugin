@@ -1,0 +1,41 @@
+{
+  "name": "lecture-deck",
+  "version": "1.2.0",
+  "description": "마크다운으로 다크 Obsidian 스타일 HTML 강의안과 강사 노트를 만드는 Codex 플러그인입니다.",
+  "author": {
+    "name": "황상현 (Sanghyun Hwang)",
+    "email": "josh.hwang1@gmail.com",
+    "url": "https://github.com/Artisit-Insist"
+  },
+  "homepage": "https://github.com/Artisit-Insist/lecture-deck-plugin",
+  "repository": "https://github.com/Artisit-Insist/lecture-deck-plugin",
+  "license": "MIT",
+  "keywords": [
+    "lecture",
+    "slides",
+    "presentation",
+    "deck",
+    "markdown",
+    "korean",
+    "강의안",
+    "education"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Lecture Deck",
+    "shortDescription": "마크다운으로 만드는 오프라인 HTML 강의안",
+    "longDescription": "강의 개요나 원본 자료를 다크 Obsidian 스타일의 HTML 슬라이드 데크, 강사 노트, PDF 및 읽기용 문서로 만듭니다.",
+    "developerName": "황상현 (Sanghyun Hwang)",
+    "category": "Productivity",
+    "capabilities": [
+      "Write"
+    ],
+    "websiteURL": "https://github.com/Artisit-Insist/lecture-deck-plugin",
+    "defaultPrompt": [
+      "이 개요로 강의안 만들어줘",
+      "이 자료를 HTML 강의 슬라이드로 만들어줘",
+      "강사 노트와 PDF도 함께 만들어줘"
+    ],
+    "brandColor": "#22D3C5"
+  }
+}
