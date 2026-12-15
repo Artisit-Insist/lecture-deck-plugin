@@ -22,3 +22,6 @@ Thumbs.db
 # ChatGPT·제미나이용 ZIP (릴리스에 첨부)
 release/
 __pycache__/
+
+# 파이썬 없이 쓰는 완성형 빈 강의안(스킬에 포함)
+!skills/lecture-deck/template/deck.html

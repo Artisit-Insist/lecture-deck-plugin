@@ -109,5 +109,36 @@ class Toolkit(unittest.TestCase):
             self.assertTrue((d / "dist" / "강의안.pdf").exists())
 
 
+    def test_blank_deck_is_current_build(self):
+        # 스킬에 넣어 둔 빈 deck.html 이 엔진·디자인 변경을 따라가는지(빌드 결과와 같아야 함)
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("build", TEMPLATE / "build.py")
+        b = importlib.util.module_from_spec(spec); spec.loader.exec_module(b)
+        want = b.build((TEMPLATE / "_deck_template.html").read_text(encoding="utf-8"),
+                       (TEMPLATE / "slides.md").read_text(encoding="utf-8"))
+        self.assertEqual((TEMPLATE / "deck.html").read_text(encoding="utf-8"), want,
+                         "template/deck.html 이 낡았습니다: template 에서 build.py 를 다시 실행하세요")
+
+    def test_build_keeps_edits_saved_into_deck(self):
+        d = self.deck()
+        self.assertEqual(self.run_py(d, "build.py").returncode, 0)
+        html = (d / "deck.html").read_text(encoding="utf-8")
+        edited = "<!-- title -->\n# 브라우저에서 고친 제목\n\n- `a<\\/script>b`"
+        html = html.split("<!-- FALLBACK_START -->")[0] + "<!-- FALLBACK_START -->\n" + edited + \
+            "\n<!-- FALLBACK_END -->" + html.split("<!-- FALLBACK_END -->")[1]
+        time.sleep(0.05)
+        (d / "deck.html").write_text(html, encoding="utf-8")
+        r = self.run_py(d, "build.py")
+        self.assertEqual(r.returncode, 0, r.stderr.decode("utf-8", "replace"))
+        md = (d / "slides.md").read_text(encoding="utf-8")
+        self.assertIn("브라우저에서 고친 제목", md)
+        self.assertIn("a</script>b", md)
+        self.assertIn("오늘의 목표", (d / "slides.md.bak").read_text(encoding="utf-8"))
+        # 그다음 slides.md 를 고치면 slides.md 가 이긴다
+        time.sleep(0.05)
+        (d / "slides.md").write_text("# 다시 slides.md 에서\n", encoding="utf-8")
+        self.run_py(d, "build.py")
+        self.assertIn("다시 slides.md 에서", (d / "deck.html").read_text(encoding="utf-8"))
+
 if __name__ == "__main__":
     unittest.main()
