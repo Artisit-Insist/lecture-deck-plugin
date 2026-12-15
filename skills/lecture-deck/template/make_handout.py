@@ -9,7 +9,11 @@ make_handout.py — slides.md(슬라이드용)를 '읽기용 줄글 문서'(.md)
   · :: 큰숫자, +++ 2단, 지시어 주석 등은 읽기 좋게 정리
 사용: python3 make_handout.py   → dist/<제목>_읽기용.md 생성
 """
-import re, pathlib
+import re, sys, pathlib
+
+# 한글 윈도우(cp949)에서 이모지 출력이 오류로 끝나지 않게
+for _s in (sys.stdout, sys.stderr):
+    _s.reconfigure(encoding="utf-8", errors="replace")
 
 HERE = pathlib.Path(__file__).parent
 SRC = HERE / "slides.md"

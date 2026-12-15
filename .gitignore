@@ -9,6 +9,7 @@ Thumbs.db
 *.swp
 .idea/
 .vscode/
+.omc/
 
 # 강의안 작업물(사용자 콘텐츠는 커밋하지 않음)
 강사노트.md
@@ -17,3 +18,7 @@ Thumbs.db
 # 예제는 빌드본 포함
 !examples/
 !examples/**
+
+# ChatGPT·제미나이용 ZIP (릴리스에 첨부)
+release/
+__pycache__/

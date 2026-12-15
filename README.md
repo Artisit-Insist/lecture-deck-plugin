@@ -1,6 +1,6 @@
 # lecture-deck — HTML 강의안 제작 스킬
 
-마크다운 한 파일로 **다크 'Obsidian' 스타일 HTML 강의안(슬라이드 데크)** 을 만드는 Claude Code·Codex 스킬입니다.
+마크다운 한 파일로 **다크 'Obsidian' 스타일 HTML 강의안(슬라이드 데크)** 을 만드는 AI 에이전트용 스킬입니다. **맥·윈도우**에서 쓸 수 있습니다.
 PPTX 대신 텍스트로 작성하고, AI 에이전트에게 말로 시켜 발표용 `deck.html`·PDF·강사 노트까지 한 세트로 뽑습니다.
 
 > "이 개요로 강의안 만들어줘" 한마디면, 슬라이드를 작성하고 더블클릭으로 열리는 발표 파일까지 빌드합니다.
@@ -28,55 +28,89 @@ PPTX 대신 텍스트로 작성하고, AI 에이전트에게 말로 시켜 발�
 - **강사 노트** — 슬라이드별 배경·멘트·예상질문·진행팁을 `???` 발표자 노트(S키)로.
 - **산출물 한 세트** — 발표 `deck.html` · 16:9 인쇄 PDF · 읽기용 줄글 문서 · 강사 노트.
 - **발표 인터랙션** — 마우스 클릭/우클릭·리모컨(PageUp/Down) 넘기기, 카드 호버 효과, 마우스 따라오는 글로우. 한/영 무관 단축키.
-- **즉석 편집(`E`)** — 발표/검토 중 `E`를 누르면 현재 슬라이드를 그 자리에서 수정·삭제(위 라이브 미리보기·아래 편집창), `Cmd/Ctrl+S`로 `slides.md` 저장.
+- **즉석 편집(`E`)** — 발표/검토 중 `E`를 누르면 현재 슬라이드를 그 자리에서 수정·삭제(위 라이브 미리보기·아래 편집창), `편집모드` 파일로 열면 저장과 동시에 `deck.html` 까지 자동 갱신.
 - **다이어그램·차트** — `::: bars`(막대 그래프)·`::: flow`(흐름도/파이프라인)을 마크다운으로. 의존성 0.
 - **자가 점검 린터** — `lint.py` 로 출처 누락·내용 넘침·깨진 이미지·제목 누락을 강의 전 자동 점검.
 - **PPTX/PDF 임포터** — `import_deck.py` 로 기존 발표자료를 `slides.md` 초안 + 이미지로 변환.
-- **이미지 자리** — `@img` 점선 박스로 표시, 실제 사진은 사용자가 삽입.
+- **이미지 자리** — `@img 4:3 설명` 점선 박스로 표시. 편집창의 🖼 버튼으로 실제 사진을 넣습니다.
 
 ## 🧩 포함된 것
 
 | 구성 | 설명 |
 |---|---|
-| `skills/lecture-deck/SKILL.md` | Claude Code와 Codex가 따르는 제작 프로세스·스타일 규칙 |
+| `skills/lecture-deck/SKILL.md` | AI 에이전트가 따르는 제작 프로세스·스타일 규칙 |
 | `skills/lecture-deck/MANUAL.md` | 사용자용 매뉴얼 |
 | `skills/lecture-deck/template/` | 깨끗한 툴킷(엔진·빌드 스크립트·샘플) |
 
-## 📦 설치 — 사용하는 도구를 골라 주세요
+## 📦 설치
 
-### A. Claude Code
+저장소 주소: **`https://github.com/Artisit-Insist/lecture-deck-plugin`**
 
-Claude Code에서:
+> **윈도우 사용자는 먼저** [Python 3](https://www.python.org/downloads/windows/)을 설치하세요. 강의안을 빌드할 때 씁니다.
+
+| 쓰는 도구 | 설치 방법 |
+|---|---|
+| [Claude Cowork](#claude-cowork) | 화면에서 저장소 주소 입력 |
+| [Claude Code](#claude-code) | 명령 2줄 |
+| [Codex](#codex) | 명령 2줄 |
+| [안티그래비티](#안티그래비티) | 명령 1줄 |
+| [ChatGPT](#chatgpt) | ZIP 업로드 |
+| [제미나이](#제미나이) | ZIP 업로드 |
+
+### Claude Cowork
+
+1. 사이드바 **Customize → Plugins → Add marketplace** 를 엽니다.
+2. `https://github.com/Artisit-Insist/lecture-deck-plugin` 을 입력합니다.
+3. 목록에 나온 **lecture-deck** 을 선택하고 **Install** 을 누릅니다.
+
+### Claude Code
 
 ```
 /plugin marketplace add Artisit-Insist/lecture-deck-plugin
 /plugin install lecture-deck@lecture-deck-marketplace
 ```
 
-### B. Codex
+### Codex
 
-Codex 대화에서 아래처럼 입력하세요. Codex의 기본 `skill-installer`가 이 저장소의 스킬만 내려받아 설치합니다.
-
-```
-$skill-installer https://github.com/Artisit-Insist/lecture-deck-plugin/tree/main/skills/lecture-deck 를 설치해줘
-```
-
-설치 뒤에는 새 Codex 대화에서 `$lecture-deck`을 입력하거나, 아래 예시처럼 자연어로 요청하면 됩니다.
-
-> `skill-installer`가 보이지 않으면 Codex를 최신 버전으로 업데이트한 뒤 다시 시도하세요.
-
-### C. 수동 설치 (두 도구 공통)
-
-자동 설치를 쓰지 않는 경우에는 아래처럼 스킬 폴더 하나만 복사합니다. Claude Code 사용자는 `~/.claude/skills/`, Codex 사용자는 `~/.codex/skills/`를 목적지로 사용하세요.
+터미널에서:
 
 ```bash
-git clone https://github.com/Artisit-Insist/lecture-deck-plugin.git
-cp -R lecture-deck-plugin/skills/lecture-deck ~/.codex/skills/lecture-deck
+codex plugin marketplace add Artisit-Insist/lecture-deck-plugin
+codex plugin add lecture-deck@lecture-deck-marketplace
 ```
+
+또는 Codex 대화에서 `$skill-installer https://github.com/Artisit-Insist/lecture-deck-plugin/tree/main/skills/lecture-deck 를 설치해줘` 라고 입력합니다. 설치 뒤에는 새 대화를 시작하세요.
+
+### 안티그래비티
+
+터미널에서:
+
+```bash
+agy plugin install https://github.com/Artisit-Insist/lecture-deck-plugin
+```
+
+### ChatGPT
+
+1. **[lecture-deck-skill.zip](https://github.com/Artisit-Insist/lecture-deck-plugin/releases/latest/download/lecture-deck-skill.zip)** 을 내려받습니다. 압축은 풀지 않습니다.
+2. **Plugins → Skills → Add → Upload from your computer** 에서 올립니다.
+
+> OpenAI 안내상 개인 스킬은 Business·Enterprise·Healthcare·Edu 요금제가 대상이며, 기관 계정은 관리자 설정에 따라 막혀 있을 수 있습니다.
+
+### 제미나이
+
+1. 위 ChatGPT 항목의 ZIP 을 내려받습니다.
+2. [gemini.google.com](https://gemini.google.com) 의 스킬 화면에서 **Create → Upload** 로 올립니다.
+3. **Task** 에서 `@` 를 눌러 이 스킬을 고르고 요청합니다.
+
+> Task 는 **개인 구글 계정**에서만 됩니다. 학교·회사 계정으로는 쓸 수 없습니다.
+
+### 직접 복사
+
+`skills/lecture-deck` 폴더를 통째로 복사해도 됩니다. Claude Code 는 `~/.claude/skills/`, Codex·안티그래비티는 `~/.agents/skills/` 에 넣습니다.
 
 ## 🚀 사용
 
-설치 후 Claude Code 또는 Codex에서 자연어로:
+설치 후 자연어로:
 
 - "이 개요로 강의안 만들어줘" (+ 주제·목차·시간·대상)
 - "강사 노트도 만들어서 발표자 노트로 넣어줘"
@@ -89,7 +123,7 @@ cp -R lecture-deck-plugin/skills/lecture-deck ~/.codex/skills/lecture-deck
 
 ## 🛠 요구사항
 
-- macOS/Linux/Windows (Python 3 — 빌드·PDF 스크립트용)
+- macOS/Windows/Linux + Python 3 (빌드·편집·PDF 스크립트용. 추가 패키지 없음)
 - 발표 자체는 브라우저만 있으면 됨(의존성 0, 오프라인 가능)
 - PDF 자동 내보내기는 Chrome/Edge/Brave 중 하나
 

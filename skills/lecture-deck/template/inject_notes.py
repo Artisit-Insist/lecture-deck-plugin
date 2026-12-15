@@ -16,6 +16,10 @@ inject_notes.py — 강사노트.md 의 슬라이드별 노트를 slides.md 의 
 import re, sys, pathlib
 from difflib import SequenceMatcher
 
+# 한글 윈도우(cp949)에서 이모지 출력이 오류로 끝나지 않게
+for _s in (sys.stdout, sys.stderr):
+    _s.reconfigure(encoding="utf-8", errors="replace")
+
 HERE = pathlib.Path(__file__).parent
 SLIDES = HERE / "slides.md"
 NOTES  = HERE / (sys.argv[1] if len(sys.argv) > 1 else "강사노트.md")

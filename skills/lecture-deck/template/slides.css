@@ -84,8 +84,12 @@
   .slide blockquote{border-left:3px solid var(--accent);padding:4px 0 4px 22px;color:#fff;font-size:25px;line-height:1.5}
   .slide blockquote cite,.slide blockquote .src{display:block;margin-top:12px;font-family:var(--font-mono);font-size:15px;letter-spacing:.04em;color:var(--t50);font-style:normal}
   .slide hr{border:none;border-top:1px solid var(--t12);margin:16px 0}
-  .slide img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px}
-  .slide figure{display:flex;flex-direction:column;gap:10px;align-items:center;min-height:0}
+  /* 이미지: 원본 비율 유지 + 높이 상한으로 '가로로 늘어지지' 않게, 가운데 정렬 */
+  .slide img{max-width:100%;max-height:400px;width:auto;object-fit:contain;border-radius:10px}
+  .slide figure{display:flex;flex-direction:column;gap:10px;align-items:center;align-self:center;min-height:0;max-width:100%}
+  .slide figure img{max-height:380px}
+  /* 2단/카드 안에서는 칼럼 폭에 맞춰 더 작게 */
+  .cols .slide-figure-cap,.cols figure img{max-height:320px}
   .slide figcaption{font-family:var(--font-mono);font-size:14px;letter-spacing:.04em;color:var(--t50);text-align:center}
   .slide table{border-collapse:collapse;width:100%;font-size:20px;color:var(--t72)}
   .slide th,.slide td{border:1px solid var(--t12);padding:11px 15px;text-align:left;vertical-align:top}
@@ -101,11 +105,19 @@
   .slide .source + .source{margin-top:2px;padding-top:0}
   .slide .source + .source::before{content:"          "}
 
-  /* 이미지 자리(점선 박스) — 마크다운: @img 설명 → 에디터에서 🖼 버튼으로 교체 */
-  .slide .imgph{display:flex;align-items:center;justify-content:center;text-align:center;
-    border:2px dashed var(--t30);border-radius:12px;background:var(--t03,rgba(255,255,255,.03));
-    min-height:150px;padding:20px 24px;margin:4px 0;
-    font-family:var(--font-mono);font-size:18px;letter-spacing:.02em;color:var(--t50)}
+  /* 이미지 자리(점선 박스) — 마크다운: @img [비율] 설명 → 에디터 🖼 버튼으로 실제 이미지 삽입.
+     기본 4:3, 가운데 정렬 '프레임'(가로로 늘어진 띠 아님). 비율은 data-ar 로 지정. */
+  .slide .imgph{align-self:center;box-sizing:border-box;
+    height:300px;aspect-ratio:4/3;max-width:100%;margin:2px 0;
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    border:2px dashed var(--t30);border-radius:12px;background:rgba(255,255,255,.03);
+    font-family:var(--font-mono);font-size:17px;letter-spacing:.02em;color:var(--t50);padding:16px}
+  .slide .imgph[data-ar="4:3"]{height:300px;aspect-ratio:4/3}
+  .slide .imgph[data-ar="3:4"]{height:340px;aspect-ratio:3/4}
+  .slide .imgph[data-ar="16:9"]{height:280px;aspect-ratio:16/9}
+  .slide .imgph[data-ar="1:1"]{height:300px;aspect-ratio:1/1}
+  /* 2단/카드 안에서는 칼럼에 맞춰 폭 기준으로 */
+  .cols .imgph,.card .imgph{height:auto;width:100%;align-self:stretch}
 
   /* ── 레이아웃 변형 ───────────────────────── */
   .slide.title{justify-content:center}

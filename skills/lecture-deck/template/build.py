@@ -15,8 +15,12 @@ build.py — slides.md 의 내용을 통째로 박아 '자립형 deck.html'을 �
 사용법:
   python3 build.py
 """
-import re, shutil
+import re, shutil, sys
 from pathlib import Path
+
+# 한글 윈도우(cp949)에서 이모지 출력이 오류로 끝나지 않게
+for _s in (sys.stdout, sys.stderr):
+    _s.reconfigure(encoding="utf-8", errors="replace")
 
 HERE = Path(__file__).parent
 TEMPLATE = HERE / "_deck_template.html"   # 외부 참조(css/js/fetch)를 쓰는 원본 틀

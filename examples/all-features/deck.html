@@ -94,8 +94,12 @@
   .slide blockquote{border-left:3px solid var(--accent);padding:4px 0 4px 22px;color:#fff;font-size:25px;line-height:1.5}
   .slide blockquote cite,.slide blockquote .src{display:block;margin-top:12px;font-family:var(--font-mono);font-size:15px;letter-spacing:.04em;color:var(--t50);font-style:normal}
   .slide hr{border:none;border-top:1px solid var(--t12);margin:16px 0}
-  .slide img{max-width:100%;max-height:100%;object-fit:contain;border-radius:10px}
-  .slide figure{display:flex;flex-direction:column;gap:10px;align-items:center;min-height:0}
+  /* 이미지: 원본 비율 유지 + 높이 상한으로 '가로로 늘어지지' 않게, 가운데 정렬 */
+  .slide img{max-width:100%;max-height:400px;width:auto;object-fit:contain;border-radius:10px}
+  .slide figure{display:flex;flex-direction:column;gap:10px;align-items:center;align-self:center;min-height:0;max-width:100%}
+  .slide figure img{max-height:380px}
+  /* 2단/카드 안에서는 칼럼 폭에 맞춰 더 작게 */
+  .cols .slide-figure-cap,.cols figure img{max-height:320px}
   .slide figcaption{font-family:var(--font-mono);font-size:14px;letter-spacing:.04em;color:var(--t50);text-align:center}
   .slide table{border-collapse:collapse;width:100%;font-size:20px;color:var(--t72)}
   .slide th,.slide td{border:1px solid var(--t12);padding:11px 15px;text-align:left;vertical-align:top}
@@ -111,11 +115,19 @@
   .slide .source + .source{margin-top:2px;padding-top:0}
   .slide .source + .source::before{content:"          "}
 
-  /* 이미지 자리(점선 박스) — 마크다운: @img 설명 → 에디터에서 🖼 버튼으로 교체 */
-  .slide .imgph{display:flex;align-items:center;justify-content:center;text-align:center;
-    border:2px dashed var(--t30);border-radius:12px;background:var(--t03,rgba(255,255,255,.03));
-    min-height:150px;padding:20px 24px;margin:4px 0;
-    font-family:var(--font-mono);font-size:18px;letter-spacing:.02em;color:var(--t50)}
+  /* 이미지 자리(점선 박스) — 마크다운: @img [비율] 설명 → 에디터 🖼 버튼으로 실제 이미지 삽입.
+     기본 4:3, 가운데 정렬 '프레임'(가로로 늘어진 띠 아님). 비율은 data-ar 로 지정. */
+  .slide .imgph{align-self:center;box-sizing:border-box;
+    height:300px;aspect-ratio:4/3;max-width:100%;margin:2px 0;
+    display:flex;align-items:center;justify-content:center;text-align:center;
+    border:2px dashed var(--t30);border-radius:12px;background:rgba(255,255,255,.03);
+    font-family:var(--font-mono);font-size:17px;letter-spacing:.02em;color:var(--t50);padding:16px}
+  .slide .imgph[data-ar="4:3"]{height:300px;aspect-ratio:4/3}
+  .slide .imgph[data-ar="3:4"]{height:340px;aspect-ratio:3/4}
+  .slide .imgph[data-ar="16:9"]{height:280px;aspect-ratio:16/9}
+  .slide .imgph[data-ar="1:1"]{height:300px;aspect-ratio:1/1}
+  /* 2단/카드 안에서는 칼럼에 맞춰 폭 기준으로 */
+  .cols .imgph,.card .imgph{height:auto;width:100%;align-self:stretch}
 
   /* ── 레이아웃 변형 ───────────────────────── */
   .slide.title{justify-content:center}
@@ -340,7 +352,7 @@
   <div id="counter">– / –</div>
   <aside id="notes"></aside>
   <div id="hint" class="hide">
-    클릭=다음 · 우클릭=이전 · <kbd>←</kbd><kbd>→</kbd> · <kbd>E</kbd> 편집 · <kbd>F</kbd> 전체화면 · <kbd>O</kbd> 한눈에 · <kbd>S</kbd> 노트 · <kbd>P</kbd> 인쇄
+    클릭=다음 · 우클릭=이전 · <kbd>←</kbd><kbd>→</kbd> · <kbd>E</kbd> 편집·삭제 · <kbd>F</kbd> 전체화면 · <kbd>O</kbd> 한눈에 · <kbd>S</kbd> 노트 · <kbd>P</kbd> 인쇄
   </div>
 
   <!-- 즉석 편집 패널(E) -->
@@ -348,6 +360,7 @@
     <div class="ep-bar">
       <span class="ep-title">✏️ <span id="ep-num"></span> 편집 — 입력하면 위에 바로 반영</span>
       <span class="ep-actions">
+        <button id="ep-img">🖼 이미지</button>
         <button id="ep-save">💾 저장</button>
         <button id="ep-copy">📋 전체복사</button>
         <button id="ep-del">🗑 슬라이드 삭제</button>
@@ -355,6 +368,7 @@
       </span>
     </div>
     <textarea id="ep-text" spellcheck="false"></textarea>
+    <input id="ep-file" type="file" accept="image/*" hidden>
   </div>
 
   <!-- file:// 더블클릭용 사본. 서버에서 열면 무시되고 slides.md 를 실시간으로 읽습니다.
@@ -428,7 +442,7 @@ const esc = s => s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;
 
 function inline(t){
   const codes=[];
-  t = t.replace(/`([^`]+)`/g,(_,c)=>{codes.push(c);return ` ${codes.length-1} `;});
+  t = t.replace(/`([^`]+)`/g,(_,c)=>{codes.push(c);return `\x00${codes.length-1}\x00`;});
   t = esc(t);
   t = t.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)/g,
         (_,a,src,cap)=>`<img src="${src}" alt="${a}">${cap?`<figcaption>${cap}</figcaption>`:""}`);
@@ -516,7 +530,17 @@ function blocks(md){
       continue;
     }
     let ig=ln.match(/^@img\s+(.+)$/);
-    if(ig){html+=`<div class="imgph">🖼&nbsp; ${inline(ig[1])}</div>`;i++;continue;}
+    if(ig){
+      let rest=ig[1].trim(), ar="4:3";
+      // 선택 비율 토큰:  @img 3:4 설명 / @img[16:9] 설명 / @img 세로 설명
+      const am=rest.match(/^\[?(\d{1,2}:\d{1,2}|portrait|landscape|square|세로|가로|정사각)\]?(?:\s+([\s\S]*))?$/i);
+      if(am){
+        const map={portrait:"3:4",landscape:"4:3",square:"1:1","세로":"3:4","가로":"4:3","정사각":"1:1"};
+        ar=map[am[1].toLowerCase()]||am[1];
+        rest=(am[2]||"").trim();
+      }
+      html+=`<div class="imgph" data-ar="${ar}">🖼&nbsp; ${inline(rest)}</div>`;i++;continue;
+    }
     let sr=ln.match(/^@src\s+(.+)$/);
     if(sr){html+=`<div class="source">${inline(sr[1])}</div>`;i++;continue;}
     let kk=ln.match(/^\^\s+(.+)$/);
@@ -794,11 +818,50 @@ document.getElementById("ep-del").onclick=()=>{
 };
 document.getElementById("ep-copy").onclick=async()=>{
   try{await navigator.clipboard.writeText(fullMd());}catch{ $eptext.select(); document.execCommand&&document.execCommand("copy"); }
-  toast("전체 slides.md 복사됨 — slides.md에 붙여넣거나 Claude에게 전달");
+  toast("전체 slides.md 복사됨 — slides.md에 붙여넣거나 AI 에이전트에게 전달");
 };
 document.getElementById("ep-save").onclick=saveDeck;
+// 🖼 이미지 넣기 — 로컬 이미지 선택 → (서버면) assets/ 업로드, (file://면) 슬라이드에 내장. 원본 비율 유지.
+const $epfile=document.getElementById("ep-file");
+document.getElementById("ep-img").onclick=()=>$epfile.click();
+function epInsert(text){
+  const ta=$eptext, s=ta.selectionStart??ta.value.length, e=ta.selectionEnd??ta.value.length;
+  ta.value=ta.value.slice(0,s)+text+ta.value.slice(e);
+  const pos=s+text.length; ta.selectionStart=ta.selectionEnd=pos;
+  ta.dispatchEvent(new Event("input")); ta.focus();
+}
+$epfile.addEventListener("change",async(e)=>{
+  const f=e.target.files&&e.target.files[0]; e.target.value="";
+  if(!f) return;
+  let src=null;
+  if(location.protocol==="http:"||location.protocol==="https:"){
+    try{
+      const r=await fetch("/upload",{method:"POST",headers:{"X-Filename":encodeURIComponent(f.name),"Content-Type":f.type||"application/octet-stream"},body:f});
+      if(r.ok){ const j=await r.json(); if(j&&j.ok&&j.path){ src=j.path; toast("assets/ 에 저장됨 — 원본 비율로 삽입"); } }
+    }catch(_){}
+  }
+  if(!src){
+    src=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(f);});
+    toast("이미지를 슬라이드에 내장했습니다(파일). 깔끔히 쓰려면 '편집모드' 파일로 열어 assets/에 저장하세요");
+  }
+  // 같은 슬라이드에 @img 자리표시가 있으면 그 줄을 실제 이미지로 교체, 없으면 커서 위치에 삽입
+  const ph=/^@img\b.*$/m;
+  if(ph.test($eptext.value)){
+    $eptext.value=$eptext.value.replace(ph,`![](${src})`);
+    $eptext.dispatchEvent(new Event("input")); $eptext.focus();
+  }else{
+    epInsert(`\n\n![](${src})\n`);
+  }
+});
 async function saveDeck(){
   const md=fullMd();
+  // 0) 편집 서버(serve.py / 편집모드)로 열었으면 — slides.md 저장 + deck.html 재빌드까지 자동
+  if(location.protocol==="http:"||location.protocol==="https:"){
+    try{
+      const r=await fetch("/save",{method:"POST",headers:{"Content-Type":"text/markdown; charset=utf-8"},body:md});
+      if(r.ok){ const j=await r.json().catch(()=>({})); toast(j&&j.ok===false ? ("빌드 오류 — "+(j.error||"")) : ("저장 + 재빌드 완료 ✓"+(j&&j.slides?` (${j.slides}장)`:""))); return; }
+    }catch(e){ /* /save 없는 일반 서버 → 아래 폴백 */ }
+  }
   if(slidesHandle){ try{const w=await slidesHandle.createWritable();await w.write(md);await w.close();toast("slides.md 저장됨 ✓ — build.py로 다시 빌드");return;}catch(e){} }
   if("showSaveFilePicker" in window && window.isSecureContext){
     try{ slidesHandle=await showSaveFilePicker({suggestedName:"slides.md",types:[{description:"Markdown",accept:{"text/markdown":[".md"]}}]});
