@@ -130,7 +130,7 @@
   <div id="counter">– / –</div>
   <aside id="notes"></aside>
   <div id="hint" class="hide">
-    클릭=다음 · 우클릭=이전 · <kbd>←</kbd><kbd>→</kbd> · <kbd>E</kbd> 편집 · <kbd>F</kbd> 전체화면 · <kbd>O</kbd> 한눈에 · <kbd>S</kbd> 노트 · <kbd>P</kbd> 인쇄
+    클릭=다음 · 우클릭=이전 · <kbd>←</kbd><kbd>→</kbd> · <kbd>E</kbd> 편집·삭제 · <kbd>F</kbd> 전체화면 · <kbd>O</kbd> 한눈에 · <kbd>S</kbd> 노트 · <kbd>P</kbd> 인쇄
   </div>
 
   <!-- 즉석 편집 패널(E) -->
@@ -138,6 +138,7 @@
     <div class="ep-bar">
       <span class="ep-title">✏️ <span id="ep-num"></span> 편집 — 입력하면 위에 바로 반영</span>
       <span class="ep-actions">
+        <button id="ep-img">🖼 이미지</button>
         <button id="ep-save">💾 저장</button>
         <button id="ep-copy">📋 전체복사</button>
         <button id="ep-del">🗑 슬라이드 삭제</button>
@@ -145,6 +146,7 @@
       </span>
     </div>
     <textarea id="ep-text" spellcheck="false"></textarea>
+    <input id="ep-file" type="file" accept="image/*" hidden>
   </div>
 
   <!-- file:// 더블클릭용 사본. 서버에서 열면 무시되고 slides.md 를 실시간으로 읽습니다.
@@ -339,8 +341,47 @@ document.getElementById("ep-copy").onclick=async()=>{
   toast("전체 slides.md 복사됨 — slides.md에 붙여넣거나 AI 에이전트에게 전달");
 };
 document.getElementById("ep-save").onclick=saveDeck;
+// 🖼 이미지 넣기 — 로컬 이미지 선택 → (서버면) assets/ 업로드, (file://면) 슬라이드에 내장. 원본 비율 유지.
+const $epfile=document.getElementById("ep-file");
+document.getElementById("ep-img").onclick=()=>$epfile.click();
+function epInsert(text){
+  const ta=$eptext, s=ta.selectionStart??ta.value.length, e=ta.selectionEnd??ta.value.length;
+  ta.value=ta.value.slice(0,s)+text+ta.value.slice(e);
+  const pos=s+text.length; ta.selectionStart=ta.selectionEnd=pos;
+  ta.dispatchEvent(new Event("input")); ta.focus();
+}
+$epfile.addEventListener("change",async(e)=>{
+  const f=e.target.files&&e.target.files[0]; e.target.value="";
+  if(!f) return;
+  let src=null;
+  if(location.protocol==="http:"||location.protocol==="https:"){
+    try{
+      const r=await fetch("/upload",{method:"POST",headers:{"X-Filename":encodeURIComponent(f.name),"Content-Type":f.type||"application/octet-stream"},body:f});
+      if(r.ok){ const j=await r.json(); if(j&&j.ok&&j.path){ src=j.path; toast("assets/ 에 저장됨 — 원본 비율로 삽입"); } }
+    }catch(_){}
+  }
+  if(!src){
+    src=await new Promise((res,rej)=>{const fr=new FileReader();fr.onload=()=>res(fr.result);fr.onerror=rej;fr.readAsDataURL(f);});
+    toast("이미지를 슬라이드에 내장했습니다(파일). 깔끔히 쓰려면 '편집모드' 파일로 열어 assets/에 저장하세요");
+  }
+  // 같은 슬라이드에 @img 자리표시가 있으면 그 줄을 실제 이미지로 교체, 없으면 커서 위치에 삽입
+  const ph=/^@img\b.*$/m;
+  if(ph.test($eptext.value)){
+    $eptext.value=$eptext.value.replace(ph,`![](${src})`);
+    $eptext.dispatchEvent(new Event("input")); $eptext.focus();
+  }else{
+    epInsert(`\n\n![](${src})\n`);
+  }
+});
 async function saveDeck(){
   const md=fullMd();
+  // 0) 편집 서버(serve.py / 편집모드)로 열었으면 — slides.md 저장 + deck.html 재빌드까지 자동
+  if(location.protocol==="http:"||location.protocol==="https:"){
+    try{
+      const r=await fetch("/save",{method:"POST",headers:{"Content-Type":"text/markdown; charset=utf-8"},body:md});
+      if(r.ok){ const j=await r.json().catch(()=>({})); toast(j&&j.ok===false ? ("빌드 오류 — "+(j.error||"")) : ("저장 + 재빌드 완료 ✓"+(j&&j.slides?` (${j.slides}장)`:""))); return; }
+    }catch(e){ /* /save 없는 일반 서버 → 아래 폴백 */ }
+  }
   if(slidesHandle){ try{const w=await slidesHandle.createWritable();await w.write(md);await w.close();toast("slides.md 저장됨 ✓ — build.py로 다시 빌드");return;}catch(e){} }
   if("showSaveFilePicker" in window && window.isSecureContext){
     try{ slidesHandle=await showSaveFilePicker({suggestedName:"slides.md",types:[{description:"Markdown",accept:{"text/markdown":[".md"]}}]});

@@ -84,7 +84,7 @@ PPT를 바로 옮기지 말고, **글의 뼈대(아웃라인)부터** 마크다�
 python3 -m http.server 8000
 ```
 
-브라우저에서 `http://localhost:8000/deck.html` 접속. (맥은 파이썬이 기본 설치돼 있습니다.)
+브라우저에서 `http://localhost:8000/deck.html` 접속. (윈도우는 [Python 3](https://www.python.org/downloads/windows/)을 먼저 설치하고, 이 문서의 `python3` 를 `py` 로 바꿔 쓰세요.)
 
 > 터미널이 부담스러우면: `slides.md`를 저장한 뒤 `python3 build.py`를 한 번 돌리고 `dist/index.html`을 더블클릭해도 됩니다.
 
@@ -245,7 +245,7 @@ magick mogrify -resize 1600x -quality 82 assets/*.jpg
 ## 6. 배포 — 3가지 경로
 
 ### A. 배포본 PDF (수강생 나눠주기)
-**가장 쉬운 방법 — 더블클릭**: `PDF로 내보내기.command` 실행 → `dist/강의안.pdf` 생성(자동으로 열림).
+**가장 쉬운 방법 — 더블클릭**: `PDF로 내보내기`(맥 `.command` · 윈도우 `.bat`) 실행 → `dist/강의안.pdf` 생성(자동으로 열림).
 - 페이지가 **16:9 슬라이드 크기**로 떨어져 한 장당 한 페이지, 여백 없이 꽉 찹니다.
 - 넣어 둔 이미지(assets/)도 그대로 들어갑니다.
 

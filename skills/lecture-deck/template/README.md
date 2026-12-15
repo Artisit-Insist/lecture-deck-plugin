@@ -11,11 +11,13 @@ PPTX 대신 **마크다운 한 파일**로 강의안을 만들고, 화면 발표
 - **넘기기**: 마우스 클릭=다음 · 우클릭=이전 · 프레젠터 리모컨(PageUp/Down) · 키보드 `←` `→`
 - 기타: **`E` 즉석 편집**(현재 슬라이드 수정·삭제) · `F` 전체화면 · `S` 발표자 노트 · `O` 한눈에 보기 · `P` 인쇄(PDF)
 
-## 내용 고치기 (Claude Code 또는 Codex로)
+## 내용 고치기 (AI 에이전트로)
 
 내용은 **`slides.md`** 한 파일에 있습니다. AI 에이전트에게 "○○ 고쳐줘"라고 하면 `slides.md`를 수정하고 **`python3 build.py`로 `deck.html`을 자동 갱신**합니다. 그다음 `deck.html`을 다시 열면 반영돼 있습니다.
 
-> 직접 손볼 일이 있으면 `editor.html`(에디터)도 있지만 필수는 아닙니다. (에디터는 미리보기 서버 필요: `python3 -m http.server 8000` → `localhost:8000/editor.html`)
+> 직접 손볼 일이 있으면 `editor.html`(에디터)도 있지만 필수는 아닙니다. (`시작` 파일을 더블클릭하면 열립니다.)
+> 발표 화면에서 바로 고치려면 **`편집모드`** 파일을 더블클릭하고 `E` 를 누르세요. 저장하면 `deck.html` 까지 자동 갱신됩니다.
+> 더블클릭 파일은 맥이 `.command`, 윈도우가 `.bat` 입니다. 윈도우에서는 아래 `python3` 대신 `py` 를 쓰세요.
 
 ## 파일 안내
 
@@ -25,6 +27,9 @@ PPTX 대신 **마크다운 한 파일**로 강의안을 만들고, 화면 발표
 | **`slides.md`** | 강의 내용 원본. 여기를 고치고 `build.py`로 `deck.html`에 반영. |
 | `build.py` | `python3 build.py` → `slides.md`를 `deck.html`(+`dist/index.html`)에 굽기. |
 | `slides.css` · `engine.js` · `_deck_template.html` | 빌드 재료(디자인·파서·틀). |
+| `편집모드` · `시작` (`.command`/`.bat`) | 더블클릭용. 발표 화면 편집 · 에디터 열기. |
+| `PDF로 내보내기` (`.command`/`.bat`) | 더블클릭용. `export_pdf.py` 로 `dist/강의안.pdf` 생성. |
+| `serve.py` | 편집 서버(저장 + 재빌드). `편집모드`·`시작`이 실행. |
 | `editor.html` | (선택) 브라우저 편집기. |
 | `assets/` | 사진·이미지 모음. |
 | `make_handout.py` | 읽기용/강사노트 문서 생성. |

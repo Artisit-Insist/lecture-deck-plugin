@@ -16,6 +16,10 @@ import_deck.py — 기존 .pdf / .pptx → slides.md '초안' + 이미지 추출
 """
 import sys, re, subprocess, zipfile, html, pathlib
 
+# 한글 윈도우(cp949)에서 이모지 출력이 오류로 끝나지 않게
+for _s in (sys.stdout, sys.stderr):
+    _s.reconfigure(encoding="utf-8", errors="replace")
+
 HERE = pathlib.Path(__file__).parent
 
 def nonblank(text):
@@ -36,9 +40,10 @@ def to_slide(idx, lines):
 def import_pdf(path, outdir):
     try:
         res = subprocess.run(["pdftotext", "-layout", str(path), "-"],
-                             capture_output=True, text=True, check=True)
+                             capture_output=True, encoding="utf-8", errors="replace", check=True)
     except (FileNotFoundError, subprocess.CalledProcessError):
-        sys.exit("PDF 텍스트 추출 실패 — poppler 설치 필요(brew install poppler).")
+        sys.exit("PDF 텍스트 추출 실패 — poppler(pdftotext)가 필요합니다. 맥: brew install poppler\n"
+                 "설치가 어려우면 AI 에이전트에게 PDF를 직접 읽고 slides.md 초안을 써 달라고 하세요.")
     pages = res.stdout.split("\f")
     assets = outdir / "assets"; assets.mkdir(parents=True, exist_ok=True)
     n_img = 0
