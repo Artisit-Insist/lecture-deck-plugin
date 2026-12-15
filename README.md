@@ -46,16 +46,40 @@ PPTX 대신 텍스트로 작성하고, AI 에이전트에게 말로 시켜 발�
 
 저장소 주소: **`https://github.com/Artisit-Insist/lecture-deck-plugin`**
 
-> **윈도우 사용자는 먼저** [Python 3](https://www.python.org/downloads/windows/)을 설치하세요. 강의안을 빌드할 때 씁니다.
+파이썬·Git 같은 다른 프로그램은 **필요 없습니다.** 강의안은 `deck.html` 파일 하나이고, 브라우저(Chrome·Edge)만 있으면 열고 고치고 PDF로 저장할 수 있습니다.
+
+### 가장 쉬운 방법 — AI에게 붙여 넣기 (Claude Code · Codex 앱)
+
+아래 문장을 **그대로 복사해** 대화창에 붙여 넣고 보냅니다. AI가 허락을 구하면 **허용**을 누릅니다.
+
+```text
+https://github.com/Artisit-Insist/lecture-deck-plugin 의 lecture-deck 스킬을 설치해줘.
+파이썬이나 Git 같은 프로그램은 새로 설치하지 말고, 아래 ZIP을 내려받아 압축을 풀어서 너의 스킬 폴더에 넣어줘.
+https://github.com/Artisit-Insist/lecture-deck-plugin/releases/latest/download/lecture-deck-claude.zip
+끝나면 어디에 설치했는지, 새 대화를 열어야 하는지 알려줘.
+```
+
+설치가 끝나면 **새 대화**를 열고 "이 개요로 강의안 만들어줘"라고 요청합니다.
+
+### 도구별 설치
 
 | 쓰는 도구 | 설치 방법 |
 |---|---|
+| [Claude 앱](#claude-앱에-zip-올리기) (Cowork·Code 포함) | ZIP 업로드 |
 | [Claude Cowork](#claude-cowork) | 화면에서 저장소 주소 입력 |
 | [Claude Code](#claude-code) | 명령 2줄 |
 | [Codex](#codex) | 명령 2줄 |
 | [안티그래비티](#안티그래비티) | 명령 1줄 |
 | [ChatGPT](#chatgpt) | ZIP 업로드 |
 | [제미나이](#제미나이) | ZIP 업로드 |
+
+### Claude 앱에 ZIP 올리기
+
+1. **[lecture-deck-claude.zip](https://github.com/Artisit-Insist/lecture-deck-plugin/releases/latest/download/lecture-deck-claude.zip)** 을 내려받습니다. 압축은 풀지 않습니다.
+2. Claude 데스크톱 앱 사이드바 **Customize → Skills**(또는 Plugins) → **Add → Upload skill** 에서 올립니다. 웹(claude.ai)에서도 같습니다.
+3. 목록에서 **lecture-deck** 을 켭니다.
+
+> 코드 실행(Code execution and file creation)이 켜져 있어야 합니다. 팀·기업 요금제는 관리자가 스킬 업로드를 허용해야 합니다.
 
 ### Claude Cowork
 
@@ -119,12 +143,15 @@ agy plugin install https://github.com/Artisit-Insist/lecture-deck-plugin
 
 발표는 `deck.html` 더블클릭. 단축키: 클릭/`←→` 넘기기 · `F` 전체화면 · `S` 노트 · `O` 한눈에 · `P` 인쇄 · `?` 도움말.
 
+- **고치기**: `E` → 아래 편집창에서 글 수정, 🖼 이미지로 사진 넣기 → **💾 저장**. 처음 한 번 저장 창에서 지금 연 `deck.html` 을 골라 덮어쓰면, 그다음부터는 💾만 누르면 됩니다.
+- **PDF**: `P` → 인쇄 창에서 **PDF로 저장**.
+
 자세한 제작 프로세스는 [`skills/lecture-deck/template/PROCESS.md`](skills/lecture-deck/template/PROCESS.md), 사용 매뉴얼은 [`skills/lecture-deck/MANUAL.md`](skills/lecture-deck/MANUAL.md) 참고.
 
 ## 🛠 요구사항
 
-- macOS/Windows/Linux + Python 3 (빌드·편집·PDF 스크립트용. 추가 패키지 없음)
-- 발표 자체는 브라우저만 있으면 됨(의존성 0, 오프라인 가능)
+- 브라우저만 있으면 됨(Chrome·Edge 권장, 오프라인 가능). 만들기·고치기·PDF 모두 파이썬 없이 됩니다.
+- 선택: Python 3 가 이미 있으면 자동 점검·강사 노트 주입·PDF 자동 저장·PPT/PDF 가져오기 도구를 씁니다(추가 패키지 없음).
 - PDF 자동 내보내기는 Chrome/Edge/Brave 중 하나
 
 ## 📄 라이선스

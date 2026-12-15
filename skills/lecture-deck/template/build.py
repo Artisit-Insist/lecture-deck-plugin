@@ -48,9 +48,32 @@ def build(html, md):
         raise SystemExit("템플릿에서 FALLBACK 블록을 찾지 못했습니다.")
     return html
 
+def embedded(html):
+    """deck.html 안에 들어 있는 강의 내용(slides.md 문법)을 꺼낸다."""
+    m = re.search(r"<!-- FALLBACK_START -->\n(.*?)\n<!-- FALLBACK_END -->", html, re.S)
+    return m.group(1).replace("<\\/script", "</script") if m else None
+
+def pull_from_deck():
+    """브라우저 저장이나 AI 가 deck.html 을 직접 고쳐 더 최근이면, 그 내용을 slides.md 로 가져온다.
+    (deck.html 만으로 작업한 강의안도 이 덕분에 그대로 빌드된다)"""
+    if not OUT_DECK.exists():
+        return
+    md = embedded(OUT_DECK.read_text(encoding="utf-8"))
+    if not md or not md.strip():
+        return
+    if SLIDES.exists():
+        if SLIDES.stat().st_mtime >= OUT_DECK.stat().st_mtime:
+            return
+        if SLIDES.read_text(encoding="utf-8").strip() == md.strip():
+            return
+        shutil.copy2(SLIDES, SLIDES.with_name("slides.md.bak"))
+    SLIDES.write_text(md.rstrip("\n") + "\n", encoding="utf-8")
+    print("↩ deck.html 에서 고친 내용을 slides.md 로 가져왔습니다 (이전 slides.md 는 slides.md.bak)")
+
 def main():
     if not TEMPLATE.exists():
         raise SystemExit("_deck_template.html 이 없습니다. (deck.html 을 cp 해서 만들어 두세요)")
+    pull_from_deck()
     if not SLIDES.exists():
         raise SystemExit("slides.md 가 없습니다.")
     md = SLIDES.read_text(encoding="utf-8")

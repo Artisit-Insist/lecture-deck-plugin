@@ -108,8 +108,8 @@ def _already_running(port):
 
 def main():
     page = sys.argv[1] if len(sys.argv) > 1 else "deck.html"
-    if page == "deck.html" and not (HERE / page).exists():
-        subprocess.run([sys.executable, "build.py"], cwd=str(HERE), check=True)
+    # 브라우저에서 deck.html 을 직접 저장했을 수 있으니 열기 전에 항상 맞춘다
+    subprocess.run([sys.executable, "build.py"], cwd=str(HERE), check=True)
 
     # 윈도우에서 이 옵션을 켜면 이미 쓰는 포트에도 겹쳐 열린다
     socketserver.ThreadingTCPServer.allow_reuse_address = os.name != "nt"
